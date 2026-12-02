@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FieldBook – Farm Management</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">Field<i>Book</i></div>
+    <nav>
+      <button class="nav" data-="" data-a="nav" data-v="dash">Dashboard</button>
+      <button class="nav" data-a="nav" data-v="crops">Crops</button>
+      <button class="nav" data-a="nav" data-v="acts">Activities</button>
+      <button class="nav" data-a="nav" data-v="exp">Expenses</button>
+      <button class="nav" data-a="nav" data-v="hs">Harvest &amp; sales</button>
+    </nav>
+    <div class="spacer"></div>
+    <small>Saved on this device</small>
+    <button class="nav" data-a="clear">Clear all data</button>
+  </aside>
+
+  <main>
+
+    <section id="dash" class="view">
+      <div class="head">
+        <div><h1>Farm overview</h1><p id="today"></p></div>
+        <button class="btn" data-a="add" data-k="crops">Register crop</button>
+      </div>
+
+      <!-- Shown only when there are no crops yet -->
+      <div id="welcome" class="card empty">
+        <h2>No farm records yet</h2>
+        <p>Register your first crop to begin, or explore with sample data.</p>
+        <button class="btn" data-a="add" data-k="crops">Register a crop</button>
+        <button class="btn outline" data-a="sample">Load sample data</button>
+      </div>
+
+      <div id="dashContent">
+        <!-- Four summary cards -->
+        <div class="grid cols4">
+          <div class="card stat"><span>Total crops</span><b id="statCrops">0</b><em id="statCropsNote"></em></div>
+          <div class="card stat wheat"><span>Active farm activities</span><b id="statActs">0</b><em id="statActsNote"></em></div>
+          <div class="card stat blue"><span>Harvested quantity</span><b id="statHarvest">0</b><em id="statHarvestNote"></em></div>
+          <div class="card stat teal"><span>Recorded sales</span><b id="statSales">0</b><em id="statSalesNote"></em></div>
+        </div>
+
+        <!-- Money summary -->
+        <div class="card money gap">
+          <div><span>Total expenses</span><b id="totExp"></b></div>
+          <div><span>Sales revenue</span><b id="totRev"></b></div>
+          <div><span>Estimated profit</span><b id="totProfit"></b></div>
+        </div>
+
+        <!-- Charts -->
+        <div class="grid cols2 gap">
+          <div class="card"><h2>Revenue and expenses, last 6 months</h2><div class="chart-box"><canvas id="chartMonthly"></canvas></div></div>
+          <div class="card"><h2>Expenses by category</h2><div class="chart-box"><canvas id="chartCategory"></canvas></div></div>
+        </div>
+
+        <!-- Upcoming lists -->
+        <div class="grid cols2 gap">
+          <div class="card"><h2>Upcoming activities</h2><ul class="list" id="upcomingActs"></ul></div>
+          <div class="card"><h2>Upcoming harvest dates</h2><ul class="list" id="upcomingHarvests"></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PAGE 2: CROPS ============ -->
+    <section id="crops" class="view" hidden>
+      <div class="head">
+        <div><h1>Crops</h1><p>Register and monitor everything you have planted.</p></div>
+        <button class="btn" data-a="add" data-k="crops">Register crop</button>
+      </div>
+      <div class="card">
+        <!-- Search and filters -->
+        <div class="filters" id="cropFilters">
+          <div class="field"><label>Search by name<input id="fSearch" placeholder="e.g. Maize"></label></div>
+          <div class="field"><label>Planting status
+            <select id="fStatus">
+              <option value="">All statuses</option>
+              <option value="Planned">Planned</option>
+              <option value="Growing">Growing</option>
+              <option value="Soon">Harvest soon</option>
+              <option value="Overdue">Overdue</option>
+              <option value="Harvested">Harvested</option>
+            </select></label></div>
+          <div class="field"><label>Harvest from<input id="fFrom" type="date"></label></div>
+          <div class="field"><label>Harvest to<input id="fTo" type="date"></label></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Crop</th><th>Variety</th><th>Location</th><th>Planted</th><th>Expected harvest</th><th>Status</th><th></th></tr></thead>
+            <tbody id="cropRows"></tbody>
+          </table>
+        </div>
+        <p class="empty">No crops found. Register a crop or change the filters.</p>
+      </div>
+    </section>
+
+    <!-- ============ PAGE 3: ACTIVITIES ============ -->
+    <section id="acts" class="view" hidden>
+      <div class="head">
+        <div><h1>Farm activities</h1><p>Schedule planting, irrigation, fertilizer application and harvesting.</p></div>
+        <button class="btn" data-a="add" data-k="acts">Schedule activity</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Activity</th><th>Crop</th><th>Notes</th><th>Status</th><th></th></tr></thead>
+            <tbody id="actRows"></tbody>
+          </table>
+        </div>
+        <p class="empty">No activities scheduled yet.</p>
+      </div>
+    </section>
+
+    <!-- ============ PAGE 4: EXPENSES ============ -->
+    <section id="exp" class="view" hidden>
+      <div class="head">
+        <div><h1>Expenses</h1><p>Know what each season costs you.</p></div>
+        <button class="btn" data-a="add" data-k="exp">Add expense</button>
+      </div>
+      <div class="chips" id="expChips"></div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Category</th><th>Crop</th><th>Description</th><th>Amount</th><th></th></tr></thead>
+            <tbody id="expRows"></tbody>
+          </table>
+        </div>
+        <p class="empty">No expenses recorded yet.</p>
+      </div>
+    </section>
+
+    <!-- ============ PAGE 5: HARVEST AND SALES ============ -->
+    <section id="hs" class="view" hidden>
+      <div class="head">
+        <div><h1>Harvest &amp; sales</h1><p>Record what you bring in and what you earn.</p></div>
+        <div><button class="btn" data-a="add" data-k="harv">Record harvest</button> <button class="btn" data-a="add" data-k="sales">Record sale</button></div>
+      </div>
+      <div class="card money">
+        <div><span>Harvested</span><b id="hsHarvested"></b></div>
+        <div><span>Sold</span><b id="hsSold"></b></div>
+        <div><span>Revenue</span><b id="hsRevenue"></b></div>
+        <div><span>Estimated profit</span><b id="hsProfit"></b></div>
+      </div>
+      <div class="card gap">
+        <h2>Harvests</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Crop</th><th>Quantity</th><th></th></tr></thead>
+            <tbody id="harvRows"></tbody>
+          </table>
+        </div>
+        <p class="empty">No harvests recorded yet.</p>
+      </div>
+      <div class="card gap">
+        <h2>Sales</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Crop</th><th>Quantity</th><th>Price / kg</th><th>Revenue</th><th>Buyer</th><th></th></tr></thead>
+            <tbody id="salesRows"></tbody>
+          </table>
+        </div>
+        <p class="empty">No sales recorded yet.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ POP-UP: ADD / EDIT FORM ============
+     One form, five groups of fields. The JavaScript shows only the group you need. -->
+<dialog id="formDialog">
+  <form id="form" novalidate>
+    <h2 id="formTitle"></h2>
+
+    <!-- Crop fields -->
+    <div class="fields" data-entity="crops" hidden>
+      <div class="field"><label>Crop name *<input name="name" required></label><p class="error"></p></div>
+      <div class="field"><label>Variety *<input name="variety" required></label><p class="error"></p></div>
+      <div class="field"><label>Farm location *<input name="location" required></label><p class="error"></p></div>
+      <div class="field"><label>Planting date *<input name="planted" type="date" required></label><p class="error"></p></div>
+      <div class="field"><label>Expected harvest date *<input name="expected" type="date" required></label><p class="error"></p></div>
+    </div>
+
+    <!-- Activity fields -->
+    <div class="fields" data-entity="acts" hidden>
+      <div class="field"><label>Activity *
+        <select name="type" required><option>Planting</option><option>Irrigation</option><option>Fertilizer application</option><option>Harvesting</option></select></label><p class="error"></p></div>
+      <div class="field"><label>Crop *<select name="crop" data-crops required></select></label><p class="error"></p></div>
+      <div class="field"><label>Scheduled date *<input name="date" type="date" required></label><p class="error"></p></div>
+      <div class="field"><label>Notes<input name="notes"></label><p class="error"></p></div>
+    </div>
+
+    <!-- Expense fields -->
+    <div class="fields" data-entity="exp" hidden>
+      <div class="field"><label>Category *
+        <select name="category" required><option>Seeds</option><option>Fertilizer</option><option>Labour</option><option>Equipment</option></select></label><p class="error"></p></div>
+      <div class="field"><label>Amount (₦) *<input name="amount" type="number" step="any" min="0" required></label><p class="error"></p></div>
+      <div class="field"><label>Date *<input name="date" type="date" required></label><p class="error"></p></div>
+      <div class="field"><label>Crop (optional)<select name="crop" data-crops></select></label><p class="error"></p></div>
+      <div class="field"><label>Description<input name="desc"></label><p class="error"></p></div>
+    </div>
+
+    <!-- Harvest fields -->
+    <div class="fields" data-entity="harv" hidden>
+      <div class="field"><label>Crop *<select name="crop" data-crops required></select></label><p class="error"></p></div>
+      <div class="field"><label>Quantity (kg) *<input name="qty" type="number" step="any" min="0" required></label><p class="error"></p></div>
+      <div class="field"><label>Harvest date *<input name="date" type="date" required></label><p class="error"></p></div>
+    </div>
+
+    <!-- Sale fields -->
+    <div class="fields" data-entity="sales" hidden>
+      <div class="field"><label>Crop *<select name="crop" data-crops required></select></label><p class="error"></p></div>
+      <div class="field"><label>Quantity sold (kg) *<input name="qty" type="number" step="any" min="0" required></label><p class="error"></p></div>
+      <div class="field"><label>Price per kg (₦) *<input name="price" type="number" step="any" min="0" required></label><p class="error"></p></div>
+      <div class="field"><label>Sale date *<input name="date" type="date" required></label><p class="error"></p></div>
+      <div class="field"><label>Buyer<input name="buyer"></label><p class="error"></p></div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn outline" data-a="close">Cancel</button>
+      <button class="btn">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ============ POP-UP: CONFIRM DELETE ============ -->
+<dialog id="confirmDialog">
+  <div class="pad">
+    <h2>Please confirm</h2>
+    <p id="confirmText"></p>
+    <div class="actions">
+      <button class="btn outline" data-a="close">Cancel</button>
+      <button class="btn danger" id="confirmYes">Delete</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- ============ POP-UP: DETAILS / MESSAGES ============ -->
+<dialog id="infoDialog">
+  <div class="pad"><h2 id="infoTitle"></h2><div id="infoBody"></div></div>
+</dialog>
+
+<!-- Our logic (JS) loads LAST, after the page and design exist -->
+<script src="app.js"></script>
+</body>
+</html>
